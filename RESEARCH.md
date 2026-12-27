@@ -112,14 +112,36 @@ $\pi(n)-\pi(L)\sim n/\log n>LB/4$ for large $n$. Yet the assignment
 $a_d=Q+d$ succeeds whenever $L\ge2$. This shows that even for
 admissible parameters the row condition alone cannot imply failure.
 
-The next test for a uniform estimate is to take a minimal Hall-deficient
-family and count primes simultaneously across several rows after
-discarding positions of unusually high multiplicity. In a minimal such
-family every covered point must occur in at least two rows, since a
-point unique to one row would let us delete that row and retain a
-deficiency. The challenge is to bound the number of shared primes
-without counting many occurrences of the same point as separate
-evidence.
+In a minimal Hall-deficient family every covered point occurs in at least
+two rows. Deleting a row with a private point would preserve the deficiency.
+I tested the stronger requirement of simultaneous cancellations at each
+position. For $v\in\{0,1\}^3$, take the primes and first offsets
+
+$$p_v=17341+210(v_0+3v_1+9v_2),\qquad b_v=1+210(21-3v_1-9\cdot2v_2).$$
+
+For $m=407375463681385085172092976151051$, the multiples of $p_v$ in
+$(m,m+40144)$ have offsets $b_v+jp_v$, $j=0,1,2$. Flipping bit $j$
+preserves this offset and switches parity. The projections of the even
+and odd groups thus agree as multisets at each of the three times.
+Each point lies on exactly two rows. Yet selecting position 0 on even
+rows and 1 on odd rows gives an injection. The example tests just these
+eight rows. It gives no asymptotic counterexample.
+
+The [generic projection bounds](https://arxiv.org/abs/2611.06470) require
+generic directions. For integer times $0,\ldots,L-1$, even the linear
+system of all line sums has a kernel on a polynomial-size grid. Take
+$0\le p<2L$ and $0\le b<2L^2$ with integer coordinates.
+There are $4L^3$ unknowns and
+at most $\sum_{j=0}^{L-1}(2L^2+j(2L-1))<4L^3$ sums along $b+jp$.
+Such a kernel need not have distinct prime slopes. Generic injectivity
+cannot simply be assumed on the required integer directions.
+
+The next step for #711 would be to exploit the distinct slopes *and*
+the full deficiency $|U|<s$ in a bound beyond the $s\gg L^3$ threshold
+of [the simultaneous projection test](https://github.com/1337isnot1337/solved-conjectures/issues/1367).
+In the estimate from Shin's lemma, the diagonal term $s|U|$ alone in
+the second moment allows $s\gg L^3$ when $|U|$ is comparable to $s$.
+Discarding high multiplicities does not remove this diagonal.
 
 ## Reproducible computation
 
@@ -128,3 +150,8 @@ whole period for 2 ≤ n ≤ 12 the observed maximum of f is 2n−1.
 The script checks distinct representatives, a failing subfamily one unit
 below each threshold, the divisor estimate for q ≤ 1500 at six row
 lengths, and simultaneous prime hits with d ≤ 13. These are finite tests.
+
+Run `lake env lean experiments/PrimeRows.lean` for the simultaneous
+projection example above. Its four declarations check primality, row
+endpoints and divisibility, double coverage with opposite parities, and
+the explicit assignment.
