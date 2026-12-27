@@ -1,0 +1,297 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathpazo,microtype}
+\usepackage[margin=27mm,top=25mm,bottom=26mm]{geometry}
+\usepackage{xcolor}
+\definecolor{ink}{HTML}{174466}
+\usepackage[colorlinks=true,linkcolor=ink,urlcolor=ink,citecolor=ink,
+ pdfauthor={Ignacio Rosales},pdftitle={Exceptional starting points for distinct multiples in translated intervals}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\E}{\mathcal{E}}
+\newcommand{\Pq}{\mathcal{P}}
+\newcommand{\card}[1]{\lvert #1\rvert}
+\newcommand{\floor}[1]{\lfloor #1\rfloor}
+\newcommand{\ceil}[1]{\lceil #1\rceil}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\begin{document}
+
+\begin{center}
+{\small\sffamily\color{ink} ERD\H OS PROBLEM 711(i) \quad / \quad PARTIAL RESULT}\\[11pt]
+{\LARGE\bfseries Exceptional starting points for distinct\\[4pt] multiples in translated intervals}\\[10pt]
+{\large Ignacio Rosales}\\[4pt]
+{\small 27 December 2026}
+\end{center}
+
+\begin{abstract}
+A failed divisibility matching forces many distinct primes to divide a block of consecutive quotients in a single row. We count such events by choosing ordered tuples of primes and bounding the spacing of compatible starts. For a window of $n\ceil{n^\lambda}$ integers, the exceptional fraction is at most $\exp(-C n^c)$ in every block of at least $\exp(n^c)$ starts, for an explicit range of $c$ extending above $\lambda$. An estimate with a smaller exponent holds on every initial block. We formalize both bounds in Lean~4. The worst-case question remains open.
+\end{abstract}
+
+\section{Statements and context}
+
+For integers $n\ge1$ and $m\ge0$ let $f(n,m)$ be the least integer $h$ such that
+$(m,m+h)$ contains pairwise distinct integers $a_1,\ldots,a_n$ with
+$d\mid a_d$ for every $1\le d\le n$. This open-interval convention
+\cite{bloom,fc} adds one to the length used in \cite{ep}. Erd\H os and Pomerance
+asked whether $\max_m f(n,m)\le n^{1+o(1)}$. Their other question in problem 711,
+whether $\max_m (f(n,m)-f(n,n))\to\infty$, was answered by van Doorn \cite{vd}.
+
+For integers $L,T\ge1$ and $M\ge0$ write
+\[
+ \E(n,L;M,T)=
+ \left\{m\in\mathbb Z: M\le m<M+T,\quad f(n,m)>nL+1\right\}.
+\]
+Thus the available integers are $m+1,\ldots,m+nL$, including the last one.
+
+\begin{theorem}\label{main}
+Fix an integer $t\ge1$ and $1/(t+2)<\lambda\le1$. Put $L=\ceil{n^\lambda}$.
+\begin{enumerate}
+\item[(i)] If $0<c<\lambda+\lambda/t$, there is a $C>0$ such that for all
+sufficiently large $n$, all $M\ge0$ and all $T\ge\exp(n^c)$,
+\[
+ \card{\E(n,L;M,T)}\le T\exp(-C n^c).
+\]
+\item[(ii)] If $0<c<\lambda/t$, the same conclusion holds for $M=0$ and
+every $T\ge1$.
+\end{enumerate}
+The constant and the threshold for $n$ depend only on $t,\lambda,c$.
+\end{theorem}
+
+For example, take $t=2$, $\lambda=7/25$ and $c=2/5$ in (i).
+Then $C=13/1600$ works. Both the length of the block of starts and its
+location can vary with $n$. The estimate also applies to blocks of integer
+starts of either sign if the representatives may be integers, by translating
+through a multiple of $\operatorname{lcm}(1,\ldots,n)$.
+
+\newpage
+
+Chen and Korsky \cite{ck} obtained a uniform upper bound $n^{4/3+o(1)}$.
+Shin \cite[Theorems 1 and 2]{shin} obtained $O(n^{4/3}/(\log(2n))^{1/3})$
+and, for each $\varepsilon,A>0$, at most $O_{\varepsilon,A}(Tn^{-A})$
+exceptions to the $n^{1+\varepsilon}$ bound on $1\le m\le T$. Hence the range of
+interest in Theorem~\ref{main} is $\lambda<1/3$. Shin and Montero Canete
+\cite{montero} also give deterministic bounds for moderate starts. The mean
+matching work in the project of Cinna Davis \cite{davis} obtains a much shorter
+window with fixed-power tail bounds over a full period.
+
+Our proof uses the row tests and incidence counting strategy of \cite{shin}.
+We bound the number of divisors by stopping a factorization at a prescribed
+depth and charging the longer products by reciprocal weight. This gives a
+necessary condition involving the \emph{union} of the prime factors over a row.
+Counting joint hits of a growing number of primes gives the rate and the
+uniformity in $M$.
+
+\section{A finite estimate}
+
+Write $\tau_n(x)=\card{\{1\le e\le n:e\mid x\}}$,
+$\tau(d)=\tau_d(d)$ and $H_j=\sum_{i=1}^j 1/i$.
+
+\begin{theorem}\label{finite}
+Let $n,L$ be positive integers, $t\ge0$ an integer and $A,B,D>0$ real
+numbers. Suppose
+\begin{align}
+ A&\ge 16(H_L+H_n),\qquad D\ge\max_{1\le d\le n}\tau(d),\label{budget}\\
+ D\left[A(1+A^2+B)^t+n\left(\frac{A^2+A}{L}\right)^{t+1}\right]
+ &\le L/2.\label{capacity}
+\end{align}
+For every integer $k\ge1$ with $8k\le LB$ and all $M\ge0,T\ge1$,
+\begin{equation}\label{tail}
+ \card{\E(n,L;M,T)}
+ \le n\big(T+n^{k+1}\big)\left(\frac{8H_n}{B}\right)^k.
+\end{equation}
+\end{theorem}
+
+For an integer $q\ge1$ let $\Pq(q)=\{p\text{ prime}:L<p\le n,\ p\mid q\}$.
+We first bound $\tau_n(q)$ by quantities with simple row averages.
+
+\begin{lemma}\label{peel}
+If $\tau_L(q)\le A$, $\card{\Pq(q)}\le B$ and
+$L\sum_{p\in\Pq(q)}1/p\le A$, then
+\[
+ \tau_n(q)\le A(1+A^2+B)^t+n\left(\frac{A^2+A}{L}\right)^{t+1}.
+\]
+\end{lemma}
+\begin{proof}
+Let $\mathcal C$ be the union of $\Pq(q)$ and the products $ab>L$ with
+$a,b\le L$ both positive divisors of $q$. Then
+\[
+ \card{\mathcal C}\le A^2+B,\qquad
+ \sum_{v\in\mathcal C}\frac1v\le\frac{A^2+A}{L}.
+\]
+Start with a divisor $e\le n$ of $q$. Whenever the remaining divisor is
+greater than $L$, take its least divisor $v>L$ and divide it out. A prime
+$v$ belongs to $\Pq(q)$. A composite $v$ is a product of two proper factors,
+both at most $L$ by minimality, so $v\in\mathcal C$ in either case.
+\newpage
+
+If the remainder is at most $L$ after at most $t$ steps, record it and the
+ordered list of factors, padded with ones to length $t$. These data recover
+$e$ and give at most $A(1+\card{\mathcal C})^t$ possibilities. Otherwise $e$
+is a multiple of a product of $t+1$ members of $\mathcal C$. Repetitions are
+allowed. Summing the bound $n/(v_1\cdots v_{t+1})$ for the number of multiples
+over all such lists gives the second term.
+\end{proof}
+
+\begin{lemma}\label{row}
+Assume \eqref{budget} and \eqref{capacity}. For each
+$m\in\E(n,L;M,T)$ there exists $1\le d\le n$ for which
+\begin{equation}\label{hit}
+ \left|\bigcup_{j=1}^L\Pq\big(\floor{m/d}+j\big)\right|> LB/4.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Suppose that all the unions have size at most $LB/4$. In row $d$, put
+$z=\floor{m/d}$ and take the $L$ integers $dq$ with $z<q\le z+L$.
+They all lie in $(m,m+nL]$. For these quotients,
+\begin{align*}
+ \sum_{q=z+1}^{z+L}\tau_L(q)
+ &\le\sum_{e=1}^{L}(L/e+1)\le 2LH_L,\\
+ \sum_{q=z+1}^{z+L} L\sum_{p\in\Pq(q)}\frac1p
+ &\le LH_n,\qquad
+ \sum_{q=z+1}^{z+L}\card{\Pq(q)}\le LB/4.
+\end{align*}
+The last two bounds use the fact that every prime greater than $L$ divides
+at most one of these consecutive integers. At most
+$L(2H_L+H_n)/A+L/4\le L/2$ quotients violate one or more of the three
+tests in Lemma~\ref{peel}.
+
+For a surviving quotient, $\tau_n(dq)\le\tau(d)\tau_n(q)$ since each
+$e\mid dq$, $e\le n$, is determined by $\gcd(e,d)$ and
+$e/\gcd(e,d)$, the latter a divisor of $q$ at most $n$.
+By \eqref{capacity}, $\tau_n(dq)\le L/2$. Each row therefore supplies
+at least $L/2$ distinct points, each belonging to at most $L/2$ rows.
+Any $s$ rows supply at least $sL/2$ incidences with these points and hence
+at least $s$ distinct points. Hall's theorem gives the required matching.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{finite}]
+Fix $d$. A start satisfying \eqref{hit} gives at least $(LB/8)^k$ ordered
+$k$-tuples of distinct primes in its union, since $k\le LB/8$. For a fixed
+tuple $(p_1,\dots,p_k)$ of primes in $(L,n]$, put $P=\prod_i p_i$.
+Choose $1\le j_i\le L$ with $p_i\mid\floor{m/d}+j_i$ for every $i$.
+For fixed choices of the $j_i$, any two compatible starts with the same
+remainder modulo $d$ differ by a multiple of $dP$. Indeed, each $p_i$
+divides the difference of their quotients, so their product does too.
+This also works when a $p_i$ divides $d$.
+
+\newpage
+For each of the $d$ possible remainders, a block of $T$ starts contains
+at most $T/(dP)+1$ such starts. Thus each tuple accounts for at most
+\[
+ L^k d\left(\frac{T}{dP}+1\right)
+ \le (T+n^{k+1})\,\frac{L^k}{P}
+\]
+starts. The sum of $1/P$ over tuples is at most $H_n^k$. Dividing by
+$(LB/8)^k$ and summing over the $n$ possible rows in Lemma~\ref{row}
+gives \eqref{tail}.
+\end{proof}
+
+\section{Passage to the asymptotic bounds}
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+For (i) choose
+\[
+ \max(0,c-\lambda)<b<\lambda/t,\qquad B=n^b.
+\]
+Take $A=D=n^a$, where $a>0$ is small enough that
+\begin{equation}\label{exponents}
+ 2a\le b,\qquad 2a+bt<\lambda,\qquad
+ a+1+(2a-\lambda)(t+1)<\lambda.
+\end{equation}
+Such an $a$ exists since $bt<\lambda$ and $1<\lambda(t+2)$.
+The standard elementary bound $\tau(d)\ll_\delta d^\delta$ for any fixed
+$\delta>0$ follows by writing $\tau(d)=\prod_{p^e\parallel d}(e+1)$.
+For $p^\delta\ge2$ use $e+1\le 2^e$, and for each of the finitely many
+other primes the supremum of $(e+1)p^{-\delta e}$ is finite. Use
+$\delta=a/2$ and $H_n\le1+\log n$ to get \eqref{budget} for large $n$.
+As $L\ge n^\lambda$, the left side of \eqref{capacity} is at most
+\[
+ 3^t n^{2a+bt}+2^{t+1}n^{a+1+(2a-\lambda)(t+1)}=o(L).
+\]
+
+Set $y=n^c$ and $k=\floor{y/(2\log n)}$. For large $n$,
+$y/4\le k\log n$, $(k+1)\log n\le y$ and $8k\le LB$, the latter by
+$c<\lambda+b$. For $T\ge e^y$ we have $n^{k+1}\le T$. Also
+$8H_n\le n^{b/2}$ and $2\log n\le by/16$ eventually. Consequently
+\[
+ \frac{\card{\E(n,L;M,T)}}{T}
+ \le 2n\cdot n^{-bk/2}
+ \le \exp\left(2\log n-\frac{by}{8}\right)
+ \le \exp\left(-\frac b{16}n^c\right).
+\]
+This proves (i), with $b=13/100$ available in the example.
+
+For (ii) choose $c<b<\lambda/t$. Part (i) with this choice deals with
+$T\ge e^y$. For $T<e^y$ and $0\le m<T$, all quotients in Lemma~\ref{row}
+satisfy $1\le q\le e^y+n\le e^{2y}$ for large $n$. The product of the
+primes in $\Pq(q)$ divides $q$, so
+$\card{\Pq(q)}\le2y/\log 2\le B/4$ eventually.
+No row can satisfy \eqref{hit}. Thus the exceptional set is empty.
+\end{proof}
+
+\newpage
+\section{Scope and verification}
+
+The estimate over a period still allows isolated exceptions for
+$\lambda<1/3$. Indeed the period $Q=\operatorname{lcm}(1,\ldots,n)$
+has $\log Q\sim n$, whereas $c<1$ in this range. The necessary condition
+\eqref{hit} can also hold for a successful start. Take $m=Q-1$ with
+$L=\ceil{n^{7/25}}$ and $B=n^{13/100}$ as in the example in Section~1.
+Row $1$ encounters every prime in $(L,n]$ at its first point. By the
+prime number theorem, $\pi(n)-\pi(L)\sim n/\log n>LB/4$ for large $n$
+since $LB\sim n^{41/100}$. Yet $a_d=Q+d$ works for every $d$ when $L\ge2$.
+Counting these prime hits leaves the simultaneous structure of a Hall
+obstruction unused.
+
+The Lean formalization works with natural numbers and reproduces the
+open-interval predicate of \cite{fc} locally. Since existence of a matching
+is monotone in the length, negating existence at $nL+1$ is equivalent to
+$f(n,m)>nL+1$. The formalization proves the two bounds of
+Theorem~\ref{main} and the estimate in Theorem~\ref{finite}. The proof
+counts ordered choices recursively, retaining the selected prime set and
+its product. It sums over unused primes at each successor step and applies
+the spacing estimate at the base case. The theorem names in namespace
+\texttt{Erdos711} are
+\begin{center}
+\begin{tabular}{ll}
+\texttt{translated\_tail} & Theorem~\ref{main}(i)\\
+\texttt{initial\_tail} & Theorem~\ref{main}(ii)\\
+\texttt{finite\_tail} & Theorem~\ref{finite}
+\end{tabular}
+\end{center}
+The project pins Lean and Mathlib to v4.36.0. The root module prints the
+axiom dependencies of these three results. The finite Python experiments
+are independent of the proofs.
+
+\paragraph{Research and review.}
+Devin (Cognition) developed the argument, wrote the Lean proofs, ran the
+experiments and drafted this note at the direction of Ignacio Rosales.
+A separate Devin session reviewed the mathematics adversarially.
+External review is invited.
+
+\begin{thebibliography}{9}\small
+\bibitem{bloom} T.~F.~Bloom (ed.),
+\href{https://www.erdosproblems.com/711}{Erd\H os Problem 711}, accessed
+27 December 2026.
+\bibitem{ck} K.~Chen and S.~Korsky,
+\href{https://arxiv.org/abs/2607.26450v2}{Improved bounds for distinct multiples in intervals},
+arXiv:2607.26450v2 (2026).
+\bibitem{davis} C.~Davis's \emph{Solved conjectures} project, argument developed by OpenAI Codex,
+\href{https://itsdavis.com/solved-conjectures/results/erdos-pomerance-mean-matching/proof/}{The average length of a divisibility matching},
+\href{https://github.com/1337isnot1337/solved-conjectures/issues/1380}{proof record 1380} (2026).
+\bibitem{ep} P.~Erd\H os and C.~Pomerance,
+\href{https://math.dartmouth.edu/~carlp/PDF/matching.pdf}{Matching the natural numbers up to $n$ with distinct multiples in another interval},
+Indag. Math. \textbf{42} (1980), 147--161.
+\bibitem{fc} The Formal Conjectures Authors,
+\href{https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/ErdosProblems/711.lean}{Formal Conjectures, Erd\H os problem 711} (2026).
+\bibitem{montero} T.~Montero Canete,
+\href{https://github.com/mocca95/erdos-711-distinct-multiples}{Distinct multiples at moderate starting points} (2026).
+\bibitem{shin} L.~Shin,
+\href{https://github.com/La5u/erdos-711/blob/main/paper/erdos711.tex}{On a matching problem of Erd\H os and Pomerance} (2026).
+\bibitem{vd} W.~van Doorn,
+\href{https://arxiv.org/abs/2601.16972}{On the length of an interval that contains distinct multiples of the first $n$ positive integers},
+Integers \textbf{26} (2026), A7.
+\end{thebibliography}
+\end{document}
